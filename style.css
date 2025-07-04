@@ -24,3 +24,13 @@ button {
   padding: 10px;
   font-size: 16px;
 }
+
+@media (max-width: 600px) {
+  .jxgbox {
+    height: 300px;
+  }
+
+  button {
+    width: 90%;
+  }
+}
