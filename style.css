@@ -34,3 +34,22 @@ button {
     width: 90%;
   }
 }
+
+#teacherDashboard {
+  background: #fff;
+  border: 1px solid #ccc;
+  margin: 1rem auto;
+  padding: 1rem;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+#teacherDashboard ul {
+  list-style: none;
+  padding: 0;
+}
+
+#teacherDashboard li {
+  padding: 5px 0;
+}

@@ -1,21 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mobile Geometry Learning</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Classroom Geometry App</title>
+  <link rel="stylesheet" href="style.css" />
   <script src="https://jsxgraph.org/distrib/jsxgraphcore.js"></script>
-  <link rel="stylesheet" href="https://jsxgraph.org/distrib/jsxgraph.css">
+  <link rel="stylesheet" href="https://jsxgraph.org/distrib/jsxgraph.css" />
 </head>
 <body>
   <header>
-    <h1>📐 Learn Geometry</h1>
+    <h1>📐 Geometry Learning Dashboard</h1>
+    <select id="userRole" onchange="switchUser()">
+      <option value="student">Student</option>
+      <option value="teacher">Teacher</option>
+    </select>
   </header>
 
   <main>
-    <div id="jxgbox" class="jxgbox"></div>
-    <button onclick="resetBoard()">Reset Board</button>
+    <!-- Student board -->
+    <div id="studentBoard" class="jxgbox"></div>
+
+    <!-- Teacher dashboard -->
+    <section id="teacherDashboard" style="display: none;">
+      <h2>Teacher Dashboard</h2>
+      <ul>
+        <li id="angleInfo">Angle ∠CAB: --</li>
+        <li id="distanceInfo">Distance AB: --</li>
+        <li id="areaInfo">Area △ABC: --</li>
+        <li id="moveCounter">Moves: 0</li>
+      </ul>
+    </section>
+
+    <button onclick="resetBoard()">🔄 Reset</button>
   </main>
 
   <script src="script.js"></script>

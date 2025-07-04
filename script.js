@@ -1,73 +1,93 @@
-let board = JXG.JSXGraph.initBoard('jxgbox', {
-  boundingbox: [-10, 10, 10, -10],
-  axis: true,
-  showCopyright: false,
-  showNavigation: false,
-  pan: { enabled: true },
-  zoom: { enabled: true }
-});
+let board;
+let moveCount = 0;
+let angleObj, A, B, C, triangle;
 
-// --- Points
-let A = board.create('point', [-4, 0], { name: 'A', size: 4 });
-let B = board.create('point', [4, 0], { name: 'B', size: 4 });
-let C = board.create('point', [0, 5], { name: 'C', size: 4 });
-let D = board.create('point', [2, 2], { name: 'D', size: 4 });
+function initBoard() {
+  board = JXG.JSXGraph.initBoard('studentBoard', {
+    boundingbox: [-10, 10, 10, -10],
+    axis: true,
+    showCopyright: false,
+    showNavigation: false,
+    pan: { enabled: true },
+    zoom: { enabled: true }
+  });
 
-// --- Triangle
-let triangle = board.create('polygon', [A, B, C], {
-  borders: { strokeColor: '#007bff' },
-  vertices: { visible: false }
-});
+  // Points
+  A = board.create('point', [-4, 0], { name: 'A', size: 4 });
+  B = board.create('point', [4, 0], { name: 'B', size: 4 });
+  C = board.create('point', [0, 5], { name: 'C', size: 4 });
 
-// --- Angle (∠CAB)
-let angle = board.create('angle', [C, A, B], {
-  name: '∠CAB',
-  type: 'sector',
-  radius: 1,
-  strokeColor: 'green'
-});
+  triangle = board.create('polygon', [A, B, C], {
+    borders: { strokeColor: '#007bff' },
+    vertices: { visible: false }
+  });
 
-// --- Circle passing through A and centered at D
-let circle = board.create('circle', [D, A], {
-  strokeColor: '#dd1144'
-});
+  angleObj = board.create('angle', [C, A, B], {
+    name: '∠CAB',
+    type: 'sector',
+    radius: 1,
+    strokeColor: 'green'
+  });
 
-// --- Midpoint of AB
-let M = board.create('midpoint', [A, B], {
-  name: 'M',
-  size: 3,
-  color: 'purple'
-});
+  // Update dashboard whenever points move
+  [A, B, C].forEach(p => {
+    p.on('drag', () => {
+      moveCount++;
+      updateDashboard();
+      saveState();
+    });
+  });
 
-// --- Perpendicular bisector of AB
-let perpBisector = board.create('perpendicularBisector', [A, B], {
-  dash: 2,
-  strokeColor: '#888'
-});
-
-// --- Line parallel to AB passing through C
-let parallelLine = board.create('parallel', [A, B, C], {
-  strokeColor: 'orange'
-});
-
-// --- Perpendicular to AB from C
-let perpendicularLine = board.create('perpendicular', [A, B, C], {
-  dash: 1,
-  strokeColor: '#44cc00'
-});
-
-// --- Distance label AB
-let distanceAB = board.create('text', [1, -2, () => {
-  return `|AB| = ${A.Dist(B).toFixed(2)}`;
-}], { anchorX: 'middle', anchorY: 'middle' });
-
-// --- Area of triangle
-let triangleAreaLabel = board.create('text', [-8, 8, () => {
-  return `Area(△ABC) = ${triangle.Area().toFixed(2)}`;
-}], { fixed: true });
-
-// --- Reset function
-function resetBoard() {
-  board = JXG.JSXGraph.freeBoard(board);
-  location.reload(); // reload to restore everything
+  // Load from saved state
+  loadState();
+  updateDashboard();
 }
+
+function updateDashboard() {
+  if (document.getElementById("userRole").value === "teacher") {
+    const angleDeg = angleObj.Value() * (180 / Math.PI);
+    const distAB = A.Dist(B);
+    const area = triangle.Area();
+
+    document.getElementById("angleInfo").innerText = `Angle ∠CAB: ${angleDeg.toFixed(2)}°`;
+    document.getElementById("distanceInfo").innerText = `Distance AB: ${distAB.toFixed(2)}`;
+    document.getElementById("areaInfo").innerText = `Area △ABC: ${area.toFixed(2)}`;
+    document.getElementById("moveCounter").innerText = `Moves: ${moveCount}`;
+  }
+}
+
+function switchUser() {
+  const role = document.getElementById("userRole").value;
+  document.getElementById("teacherDashboard").style.display = role === "teacher" ? "block" : "none";
+  updateDashboard();
+}
+
+function resetBoard() {
+  localStorage.removeItem('geometryState');
+  moveCount = 0;
+  JXG.JSXGraph.freeBoard(board);
+  initBoard();
+}
+
+function saveState() {
+  const state = {
+    A: A.coords.usrCoords,
+    B: B.coords.usrCoords,
+    C: C.coords.usrCoords,
+    moves: moveCount
+  };
+  localStorage.setItem('geometryState', JSON.stringify(state));
+}
+
+function loadState() {
+  const state = JSON.parse(localStorage.getItem('geometryState'));
+  if (state) {
+    A.moveTo([state.A[1], state.A[2]]);
+    B.moveTo([state.B[1], state.B[2]]);
+    C.moveTo([state.C[1], state.C[2]]);
+    moveCount = state.moves || 0;
+  }
+}
+
+// Initialize app
+initBoard();
